@@ -12,3 +12,4 @@ server/*.log
 server/*.lck
 
 server/accounts.*
+test-audit.md
