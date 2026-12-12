@@ -1,0 +1,35 @@
+name: Static analysis and tests
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Black, Flake8, CCR001, Pyrefly, Vulture, Bandit and pytest
+        run: python scripts/checks.py
+      - name: Publish job summary
+        if: always() && hashFiles('static-analysis.md') != ''
+        run: cat static-analysis.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload Markdown report
+        if: always() && hashFiles('static-analysis.md') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-analysis
+          path: static-analysis.md
+          if-no-files-found: error

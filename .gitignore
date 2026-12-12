@@ -1,0 +1,14 @@
+.venv/
+.tools/
+.idea/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.black_cache/
+*.zip
+review/
+static-analysis.md
+server/*.log
+server/*.lck
+
+server/accounts.*
