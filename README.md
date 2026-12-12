@@ -1,30 +1,27 @@
-# Статический анализ и CI · ДЗ 6
+# ДЗ 6. Статический анализ и CI
 
-[![Static analysis and tests](https://github.com/kAmAZ07/testing_6_static-CI/actions/workflows/static-analysis.yml/badge.svg)](https://github.com/kAmAZ07/testing_6_static-CI/actions/workflows/static-analysis.yml)
+Клиент для работы со счетами написан на Python. Три системных теста запускают Java-сервер из `server/`. Остальные 88 тестов используют моки или проверяют отдельные методы без сети.
 
-Python-клиент для учебного Java-сервера. Набор из 91 сценария проверяет авторизацию, сессии, баланс, обработку ответов и сетевые ошибки. Три системных теста запускают сервер из каталога `server/`.
+[Аналитический отчёт](reports/analysis.md) · [Результаты проверок](reports/after.md) · [Запуски GitHub Actions](https://github.com/kAmAZ07/testing_6_static-CI/actions/workflows/static-analysis.yml)
 
-## Отчёты
+## Как запустить
 
-- [Разбор результатов и обоснование изменений](reports/analysis.md)
-- [До исправлений](reports/before.md) · [После восстановления отступа](reports/indent.md) · [Итоговый локальный запуск](reports/after.md)
-- [Анализ тестов до](reports/tests-before.md) · [после](reports/tests-after.md)
-- После обязательной цепочки команда `python scripts/review_tests.py` сверяет дополнительные замечания с разобранным журналом. Результат `test-audit.md` также входит в артефакт.
-- [GitHub Actions](https://github.com/kAmAZ07/testing_6_static-CI/actions/workflows/static-analysis.yml) публикует вывод в Summary каждого запуска и в артефакте `static-analysis` с файлом `static-analysis.md`.
-
-## Локальный запуск
-
-Нужны Python 3.12, Java 21 в PATH и свободный порт 7000. Из корня проекта в PowerShell выполните
+Нужны Python 3.12, Java 21 в PATH и свободный порт 7000. В PowerShell из корня проекта выполните
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt
 python scripts/checks.py
+python scripts/review_tests.py
 ```
 
-В Linux создайте окружение через `python3.12 -m venv .venv` и активируйте его командой `source .venv/bin/activate`. Остальные команды совпадают.
+В Linux первые две команды замените на `python3.12 -m venv .venv` и `source .venv/bin/activate`.
 
-По умолчанию тесты создают временную базу. Переменную `SERVER_URL` следует задавать только для отдельного тестового сервера, на котором допустимы регистрация пользователей и изменение баланса.
+Для запуска только тестов достаточно `pytest -q`. По умолчанию сервер работает с временной базой. Если задать `SERVER_URL`, тесты будут регистрировать пользователей и менять баланс на указанном сервере.
 
-Для отдельного анализа тестов выполните `python scripts/checks.py --audit --output reports/tests-after.md`. Команда сохраняет оба вывода и возвращает ненулевой код при замечаниях. Причины срабатываний разобраны в отчёте. Режим `--baseline` нужен для диагностики исходной версии. В основной цепочке CI оба параметра отсутствуют.
+## Где посмотреть результаты
+
+`checks.py` записывает вывод шести анализаторов и pytest в `static-analysis.md`. Скрипт `review_tests.py` запускает Vulture и Bandit для тестов, сохраняет вывод в `test-audit.md` и сверяет замечания с [разобранным списком](reports/tests-after.md).
+
+В GitHub Actions оба файла можно скачать со страницы запуска в разделе Artifacts. Архив называется `static-analysis`.

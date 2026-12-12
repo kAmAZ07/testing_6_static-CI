@@ -69,30 +69,24 @@ class TestServerClientSystem:
         self.client = Client(os.getenv("SERVER_URL", LOCAL), None)
 
     def test_client_register_success(self):
-        # arrange
         rand_value = uuid4().hex[:16]
         login = f"loginRegisterCorrect_{rand_value}"
 
-        # act
         account = self.client.register(login, "somePassword")
 
-        # assert
         assert account is not None
         assert type(account.active_session) is int
         assert self.client.get_balance(account) == 0.0
         assert self.client.logout(account) is True
 
     def test_client_login_success(self):
-        # arrange
         rand_value = uuid4().hex[:16]
         login = f"loginCorrectForRelogin_{rand_value}"
         account = self.client.register(login, "somePassword")
         self.client.logout(account)
 
-        # act
         account = self.client.login(login, "somePassword")
 
-        # assert
         assert account is not None
         assert type(account.active_session) is int
         assert self.client.get_balance(account) == 0.0

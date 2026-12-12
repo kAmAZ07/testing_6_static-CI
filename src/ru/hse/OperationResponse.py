@@ -9,7 +9,6 @@ class _BoxedNumber(javaobj.JavaObject):
 
 
 class OperationResponse:
-    # Константы кодов
     SUCCEED = 0
     ALREADY_LOGGED = 1
     NOT_LOGGED = 2
@@ -23,7 +22,6 @@ class OperationResponse:
     NULL_ARGUMENT = 10
     CONNECTION_ERROR = 11
 
-    # Предопределенные экземпляры
     ACCOUNT_MANAGER_RESPONSE: ClassVar["OperationResponse"]
     NO_USER_INCORRECT_PASSWORD_RESPONSE: ClassVar["OperationResponse"]
     UNDEFINED_ERROR_RESPONSE: ClassVar["OperationResponse"]
@@ -97,7 +95,7 @@ class OperationResponse:
 
     @staticmethod
     def _response_to_string(obj: Any) -> str:
-        # Match the boxed numeric values used by the Java server.
+        # Java ObjectOutputStream stores session IDs as Long and balances as Double.
         number = javaobj.JavaClass()
         number.name = "java.lang.Number"
         number.serialVersionUID = -8742448824652078965
@@ -130,7 +128,6 @@ class OperationResponse:
             raise RuntimeError("Invalid serialized number") from exc
 
 
-# Инициализация статических экземпляров после определения класса
 OperationResponse.ACCOUNT_MANAGER_RESPONSE = OperationResponse(
     OperationResponse.ALREADY_LOGGED, None
 )
